@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APEX PLAYS — Creator Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg: #0A0B0F;
+      --accent: #FF5E3A;
+      --accent-2: #8B5CF6;
+      --accent-3: #10B981;
+      --accent-soft: rgba(255, 94, 58, 0.14);
+      --accent-border: rgba(255, 94, 58, 0.38);
+      --accent-glow: rgba(255, 94, 58, 0.24);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--bg);
+      color: #F4F4F5;
+      overflow-x: hidden;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Subtle dot grid + animated ambient blobs */
+    .bg-grid {
+      background-image: radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(24px, -18px) scale(1.06); }
+    }
+    .blob-1 { animation: floatSlow 14s ease-in-out infinite; }
+    .blob-2 { animation: floatSlow 18s ease-in-out infinite reverse; }
+
+    /* Glass cards */
+    .glass {
+      background: rgba(16, 18, 26, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-hover {
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .glass-hover:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-border);
+      box-shadow: 0 14px 34px -14px var(--accent-glow);
+    }
+
+    /* Theme Helpers */
+    .accent-bg { background-color: var(--accent); }
+    .accent-text { color: var(--accent); }
+    .accent-soft-bg { background-color: var(--accent-soft); }
+    .accent-border { border-color: var(--accent-border); }
+    .btn-accent {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff;
+      transition: filter 0.18s ease, transform 0.15s ease, box-shadow 0.2s ease;
+      box-shadow: 0 8px 22px -8px var(--accent-glow);
+    }
+    .btn-accent:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn-accent:active { transform: scale(0.98); }
+
+    /* Nav active */
+    .nav-link {
+      position: relative;
+      transition: color 0.18s ease, background-color 0.18s ease;
+    }
+    .nav-link.active {
+      color: #fff;
+      background-color: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+
+    /* Page transition */
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .page-view:not(.hidden) {
+      animation: fadeSlideIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Live equalizer bars */
+    @keyframes eqBar {
+      0%, 100% { height: 28%; }
+      50% { height: 100%; }
+    }
+    .eq-1 { animation: eqBar 0.7s ease-in-out infinite; }
+    .eq-2 { animation: eqBar 0.55s ease-in-out infinite 0.15s; }
+    .eq-3 { animation: eqBar 0.8s ease-in-out infinite 0.3s; }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+    .live-dot { animation: livePulse 1.5s ease-in-out infinite; }
+
+    /* Reading progress bar */
+    #scrollProgress {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-3));
+      transition: width 0.08s linear;
+    }
+
+    /* Admin tab active */
+    .admin-tab.tab-active {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+
+    /* Mobile no-stretch & overflow guards */
+    html, body { max-width: 100%; overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+    section, header, footer, main, .glass { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0A0B0F; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.26); }
+  </style>
+</head>
+<body class="min-h-screen antialiased relative selection:bg-orange-500/30 selection:text-white">
+
+  <!-- Ambient Background -->
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div class="absolute inset-0 bg-grid opacity-70"></div>
+    <div id="ambientBlob1" class="blob-1 absolute -top-28 -left-20 w-[420px] h-[420px] rounded-full blur-[120px] opacity-25" style="background: var(--accent);"></div>
+    <div id="ambientBlob2" class="blob-2 absolute top-[35%] -right-28 w-[380px] h-[380px] rounded-full blur-[120px] opacity-20" style="background: var(--accent-2);"></div>
+    <div class="absolute bottom-0 left-1/3 w-[320px] h-[320px] rounded-full blur-[120px] opacity-10" style="background: var(--accent-3);"></div>
+  </div>
+
+  <!-- Reading / Scroll Progress Bar -->
+  <div class="fixed top-0 left-0 right-0 h-[2.5px] z-[60] bg-transparent">
+    <div id="scrollProgress" class="h-full w-0"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[120] flex flex-col gap-2 max-w-xs w-full pointer-events-none px-3 sm:px-0"></div>
+
+  <!-- Top Navigation (NO visible Admin button!) -->
+  <header class="sticky top-0 z-40 glass border-b border-white/5">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <button data-nav="home" class="flex items-center gap-2.5 group min-w-0 text-left">
+        <img id="navAvatar" src="https://placehold.co/80x80/11131b/FF5E3A?text=AP" onerror="this.src='https://placehold.co/80x80/11131b/FF5E3A?text=AP'" alt="Creator Avatar" class="w-9 h-9 rounded-xl object-cover border border-white/15 shrink-0" />
+        <span id="navName" class="font-display font-bold tracking-tight text-base sm:text-lg truncate text-white">APEX PLAYS</span>
+      </button>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-1.5 text-xs font-semibold text-zinc-400">
+        <button data-nav="home" class="nav-link active px-3.5 py-2 rounded-xl border border-transparent hover:text-white">Home</button>
+        <button data-nav="videos" class="nav-link px-3.5 py-2 rounded-xl border border-transparent hover:text-white">Videos & Schedule</button>
+        <button data-nav="community" class="nav-link px-3.5 py-2 rounded-xl border border-transparent hover:text-white">Community & Servers</button>
+        <button data-nav="bots" class="nav-link px-3.5 py-2 rounded-xl border border-transparent hover:text-white">Bots & Tools</button>
+        <button data-nav="fanwall" class="nav-link px-3.5 py-2 rounded-xl border border-transparent hover:text-white">Fan Wall</button>
+      </nav>
+
+      <!-- Right Side: Sync badge + Mobile Menu -->
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="dbStatusBadge" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1 rounded-full bg-white/5 text-zinc-400 border border-white/10">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          Live
+        </span>
+        <button id="mobileMenuBtn" aria-label="Toggle Menu" class="md:hidden p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-zinc-200 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobileMenu" class="hidden md:hidden border-t border-white/10 px-4 py-3 space-y-1.5 bg-[#0d0f16]/95 backdrop-blur-xl">
+      <button data-nav="home" class="nav-link active w-full text-left px-3.5 py-2.5 rounded-xl border border-transparent text-sm font-semibold text-zinc-300">Home</button>
+      <button data-nav="videos" class="nav-link w-full text-left px-3.5 py-2.5 rounded-xl border border-transparent text-sm font-semibold text-zinc-300">Videos & Schedule</button>
+      <button data-nav="community" class="nav-link w-full text-left px-3.5 py-2.5 rounded-xl border border-transparent text-sm font-semibold text-zinc-300">Community & Servers</button>
+      <button data-nav="bots" class="nav-link w-full text-left px-3.5 py-2.5 rounded-xl border border-transparent text-sm font-semibold text-zinc-300">Bots & Tools</button>
+      <button data-nav="fanwall" class="nav-link w-full text-left px-3.5 py-2.5 rounded-xl border border-transparent text-sm font-semibold text-zinc-300">Fan Wall & Ideas</button>
+    </div>
+  </header>
+
+  <!-- MAIN SPA CONTAINER -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-20 min-h-[75vh]">
+
+    <!-- ==================== PAGE 1: HOME ==================== -->
+    <section id="page-home" class="page-view space-y-10">
+
+      <!-- Hero -->
+      <div class="pt-6 sm:pt-10 pb-4 flex flex-col items-center text-center">
+        <div class="relative mb-5">
+          <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl p-1 accent-soft-bg border accent-border shadow-2xl">
+            <img id="heroAvatar" src="https://placehold.co/240x240/11131b/FF5E3A?text=AP" onerror="this.src='https://placehold.co/240x240/11131b/FF5E3A?text=AP'" alt="Creator Avatar" class="w-full h-full object-cover rounded-[20px]" />
+          </div>
+        </div>
+
+        <!-- Mini Creator Status Pill with Equalizer -->
+        <div id="liveStatusPill" class="mb-4"></div>
+
+        <h1 id="heroName" class="font-display text-4xl sm:text-6xl font-bold tracking-tight text-white mb-3">APEX PLAYS</h1>
+        <p id="heroTagline" class="max-w-xl text-sm sm:text-base text-zinc-400 leading-relaxed mb-7">
+          High-energy gaming challenges, custom SMP builds, Discord bots, and late-night community streams.
+        </p>
+
+        <!-- Social Quick Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-3 w-full sm:w-auto">
+          <a id="btnYoutube" href="https://youtube.com" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-red-600 hover:bg-red-500 text-white font-semibold text-sm shadow-lg shadow-red-600/20 transition w-full sm:w-auto">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            YouTube
+          </a>
+          <a id="btnDiscord" href="https://discord.com" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-lg shadow-indigo-600/20 transition w-full sm:w-auto">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+            Join Discord
+          </a>
+          <a id="btnInstagram" href="https://instagram.com" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl glass hover:bg-white/10 text-white font-semibold text-sm border border-white/15 transition w-full sm:w-auto">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/></svg>
+            Instagram
+          </a>
+        </div>
+      </div>
+
+      <!-- Live Stats Bar -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="glass glass-hover rounded-2xl p-5 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Subscribers</p>
+            <p id="statSubs" class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">128K</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-red-500/10 border border-red-500/20 flex items-center justify-center text-red-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          </div>
+        </div>
+        <div class="glass glass-hover rounded-2xl p-5 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Discord Members</p>
+            <p id="statDiscord" class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">9,240</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-violet-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </div>
+        </div>
+        <div class="glass glass-hover rounded-2xl p-5 flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">Total Views</p>
+            <p id="statViews" class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">19.6M</p>
+          </div>
+          <div class="w-11 h-11 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Latest Video Showcase (Auto-synced from Videos marked as Latest) -->
+      <div id="homeLatestVideoWrap" class="glass rounded-3xl overflow-hidden">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Quick Explore Hub Cards -->
+      <div>
+        <h2 class="font-display text-xl font-bold text-white mb-4">Explore the Hub</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <button data-nav="videos" class="glass glass-hover rounded-2xl p-5 text-left group">
+            <div class="w-10 h-10 rounded-xl accent-soft-bg border accent-border flex items-center justify-center text-lg mb-3">🎬</div>
+            <h3 class="font-display font-bold text-white text-base group-hover:text-orange-300 transition">Videos & Schedule</h3>
+            <p class="text-xs text-zinc-400 mt-1">Browse uploads & weekly drop times.</p>
+          </button>
+          <button data-nav="community" class="glass glass-hover rounded-2xl p-5 text-left group">
+            <div class="w-10 h-10 rounded-xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-lg mb-3">🎮</div>
+            <h3 class="font-display font-bold text-white text-base group-hover:text-violet-300 transition">Community & Servers</h3>
+            <p class="text-xs text-zinc-400 mt-1">Server IPs, downloads, perks & polls.</p>
+          </button>
+          <button data-nav="bots" class="glass glass-hover rounded-2xl p-5 text-left group">
+            <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-lg mb-3">🤖</div>
+            <h3 class="font-display font-bold text-white text-base group-hover:text-emerald-300 transition">Bots & Tools</h3>
+            <p class="text-xs text-zinc-400 mt-1">Custom Discord bots & utilities.</p>
+          </button>
+          <button data-nav="fanwall" class="glass glass-hover rounded-2xl p-5 text-left group">
+            <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-lg mb-3">💡</div>
+            <h3 class="font-display font-bold text-white text-base group-hover:text-amber-300 transition">Fan Wall & Ideas</h3>
+            <p class="text-xs text-zinc-400 mt-1">Submit video ideas & read news.</p>
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== PAGE 2: VIDEOS & SCHEDULE ==================== -->
+    <section id="page-videos" class="page-view hidden space-y-10">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-widest accent-text">Creator Media</span>
+          <h1 class="font-display text-3xl sm:text-4xl font-bold text-white mt-1">Videos & Schedule</h1>
+          <p class="text-sm text-zinc-400 mt-1">Catch the latest upload, browse past hits, and check when the next video drops.</p>
+        </div>
+        <a id="videosPageYtBtn" href="https://youtube.com" target="_blank" rel="noopener" class="btn-accent px-5 py-2.5 rounded-xl text-xs font-semibold self-start sm:self-auto">
+          Subscribe on YouTube →
+        </a>
+      </div>
+
+      <!-- Featured Latest Video + Schedule -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div id="videosFeaturedWrap" class="lg:col-span-2 glass rounded-3xl overflow-hidden"></div>
+        <div class="glass rounded-3xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="font-display text-lg font-bold text-white flex items-center gap-2">📅 Upload Schedule</h2>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Weekly</span>
+            </div>
+            <div id="scheduleList" class="space-y-2.5"></div>
+          </div>
+          <p class="text-[11px] text-zinc-500 mt-5 pt-4 border-t border-white/10">Times are updated live from the Creator Panel.</p>
+        </div>
+      </div>
+
+      <!-- All Videos Grid -->
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-display text-xl font-bold text-white">Recent Uploads</h2>
+          <span id="videosCountBadge" class="text-xs text-zinc-400 bg-white/5 border border-white/10 px-3 py-1 rounded-full">0 videos</span>
+        </div>
+        <div id="videosGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: COMMUNITY & SERVERS ==================== -->
+    <section id="page-community" class="page-view hidden space-y-10">
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-violet-400">Join the Squad</span>
+        <h1 class="font-display text-3xl sm:text-4xl font-bold text-white mt-1">Community & Servers</h1>
+        <p class="text-sm text-zinc-400 mt-1">Copy server IPs with one click, grab downloads, enter giveaways, and vote in the live poll.</p>
+      </div>
+
+      <!-- Community Cards Grid -->
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-display text-xl font-bold text-white">Servers, Perks & Drops</h2>
+          <span id="cardsCountBadge" class="text-xs text-zinc-400 bg-white/5 border border-white/10 px-3 py-1 rounded-full">0 cards</span>
+        </div>
+        <div id="communityCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- Discord Banner + Live Poll -->
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+        <div class="lg:col-span-3 glass rounded-3xl p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute -right-10 -bottom-10 w-44 h-44 rounded-full blur-3xl bg-indigo-500/20 pointer-events-none"></div>
+          <div>
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 mb-3">Discord Hub</span>
+            <h2 class="font-display text-2xl font-bold text-white">Hang out with the community</h2>
+            <p class="text-sm text-zinc-400 mt-2 max-w-md leading-relaxed">
+              Voice nights, tournament sign-ups, sneak peeks of upcoming videos, and direct chat with the squad.
+            </p>
+          </div>
+          <div class="mt-6 flex flex-wrap items-center gap-3">
+            <a id="communityDiscordBtn" href="https://discord.com" target="_blank" rel="noopener" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition">
+              Join Discord Server →
+            </a>
+            <span id="communityDiscordStat" class="text-xs text-zinc-400 font-medium">9,240+ members</span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 glass rounded-3xl p-6 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-display text-lg font-bold text-white">📊 Community Poll</h2>
+            <span id="pollTotalVotes" class="text-xs text-zinc-400">0 votes</span>
+          </div>
+          <p id="pollQuestion" class="text-sm font-medium text-zinc-200 mb-4"></p>
+          <div id="pollOptionsContainer" class="space-y-2.5 flex-1"></div>
+          <p class="text-[11px] text-zinc-500 mt-4">Live database voting.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 4: BOTS & TOOLS ==================== -->
+    <section id="page-bots" class="page-view hidden space-y-8">
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-emerald-400">Utilities & Automation</span>
+        <h1 class="font-display text-3xl sm:text-4xl font-bold text-white mt-1">Bots & Tools</h1>
+        <p class="text-sm text-zinc-400 mt-1">Custom Discord bots, overlays, and community utilities built for the server.</p>
+      </div>
+
+      <div id="botsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ==================== PAGE 5: FAN WALL & IDEAS ==================== -->
+    <section id="page-fanwall" class="page-view hidden space-y-10">
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-widest text-amber-400">Community Voice</span>
+        <h1 class="font-display text-3xl sm:text-4xl font-bold text-white mt-1">Fan Wall & Ideas</h1>
+        <p class="text-sm text-zinc-400 mt-1">Read the latest announcements and send your video ideas or shoutouts directly to the creator.</p>
+      </div>
+
+      <!-- Announcements -->
+      <div class="glass rounded-3xl p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-display text-lg font-bold text-white">📢 Announcements</h2>
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full accent-soft-bg accent-text border accent-border">Updates</span>
+        </div>
+        <div id="announcementsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Submit Idea + Wall -->
+      <div class="glass rounded-3xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-5 gap-8">
+        <div class="lg:col-span-2">
+          <h2 class="font-display text-xl font-bold text-white">Drop a Video Idea</h2>
+          <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">
+            Got a wild challenge, custom map, or shoutout? Submit it below!
+          </p>
+          <form id="fanForm" class="mt-5 space-y-3">
+            <div>
+              <label class="block text-xs font-medium text-zinc-400 mb-1">Your Name / Handle</label>
+              <input id="fanName" type="text" required maxlength="40" placeholder="e.g. PixelNinja" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-orange-400 transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-zinc-400 mb-1">Idea or Message</label>
+              <textarea id="fanMessage" rows="3" required maxlength="280" placeholder="Try beating the boss with zero armor!" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-orange-400 transition resize-none"></textarea>
+            </div>
+            <button type="submit" class="btn-accent w-full py-2.5 rounded-xl font-semibold text-sm">Send to Fan Wall</button>
+          </form>
+        </div>
+
+        <div class="lg:col-span-3">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Recent Submissions</h3>
+            <span id="fanWallCount" class="text-xs text-zinc-500">0 messages</span>
+          </div>
+          <div id="fanWallList" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[360px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer (Secret Admin Trigger: click © 5 times quickly OR press Ctrl+Shift+A) -->
+  <footer class="border-t border-white/5 py-8 mt-6">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
+      <p>
+        <span id="secretTrigger" class="cursor-default select-none hover:text-zinc-400 transition" title="Creator Hub">©</span>
+        <span id="footerYear">2026</span>
+        <span id="footerName" class="text-zinc-300 font-semibold">APEX PLAYS</span>. All rights reserved.
+      </p>
+      <div class="flex items-center gap-4">
+        <button data-nav="home" class="hover:text-zinc-300 transition">Home</button>
+        <button data-nav="videos" class="hover:text-zinc-300 transition">Videos</button>
+        <button data-nav="community" class="hover:text-zinc-300 transition">Servers</button>
+        <button data-nav="bots" class="hover:text-zinc-300 transition">Bots</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== HIDDEN ADMIN LOGIN & RESET MODAL ==================== -->
+  <div id="loginModal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass rounded-3xl max-w-sm w-full p-6 border border-white/15 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="loginModalTitle" class="font-display text-lg font-bold text-white">Creator Access</h3>
+        <button id="closeLoginBtn" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Standard Login Form -->
+      <form id="loginForm" class="space-y-3">
+        <p class="text-xs text-zinc-400">Enter your admin password to manage videos, schedule, cards, bots, and theme.</p>
+        <input id="adminPassInput" type="password" placeholder="Admin Password" required class="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-orange-400" />
+        <p id="loginError" class="text-xs text-red-400 hidden">Incorrect password. Try again.</p>
+        <button type="submit" class="btn-accent w-full py-2.5 rounded-xl font-semibold text-sm">Unlock Admin Panel</button>
+        <button id="showResetBtn" type="button" class="w-full text-xs text-zinc-400 hover:text-white pt-1 transition">Forgot Password?</button>
+      </form>
+
+      <!-- Password Reset Form -->
+      <form id="resetForm" class="hidden space-y-3">
+        <p class="text-xs text-zinc-400">Enter your Master Recovery Code to set a new admin password.</p>
+        <input id="resetCodeInput" type="text" placeholder="Recovery Code (e.g. RESET-2026)" required class="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-orange-400" />
+        <input id="resetNewPassInput" type="password" placeholder="New Admin Password" required minlength="4" class="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/10 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-orange-400" />
+        <p id="resetError" class="text-xs text-red-400 hidden">Invalid recovery code.</p>
+        <button type="submit" class="btn-accent w-full py-2.5 rounded-xl font-semibold text-sm">Reset Password</button>
+        <button id="backToLoginBtn" type="button" class="w-full text-xs text-zinc-400 hover:text-white pt-1 transition">← Back to Login</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN PANEL MODAL ==================== -->
+  <div id="adminModal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/85 backdrop-blur-md p-2 sm:p-4">
+    <div class="glass rounded-3xl w-full max-w-5xl max-h-[92vh] flex flex-col border border-white/15 shadow-2xl overflow-hidden">
+      <!-- Header -->
+      <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <h2 class="font-display text-base sm:text-lg font-bold text-white">⚙️ Creator Admin Panel</h2>
+          <p class="text-[11px] text-zinc-400">All updates save immediately and sync live across the hub.</p>
+        </div>
+        <button id="closeAdminBtn" class="px-3.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white transition">Done</button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="px-4 py-3 border-b border-white/10 flex items-center gap-2 overflow-x-auto shrink-0">
+        <button data-tab="branding" class="admin-tab tab-active px-3.5 py-2 rounded-xl border border-transparent text-xs font-semibold whitespace-nowrap transition">Branding & Theme</button>
+        <button data-tab="videos" class="admin-tab px-3.5 py-2 rounded-xl border border-transparent text-xs font-semibold text-zinc-400 hover:text-white whitespace-nowrap transition">Videos & Schedule</button>
+        <button data-tab="cards" class="admin-tab px-3.5 py-2 rounded-xl border border-transparent text-xs font-semibold text-zinc-400 hover:text-white whitespace-nowrap transition">Community Cards</button>
+        <button data-tab="bots" class="admin-tab px-3.5 py-2 rounded-xl border border-transparent text-xs font-semibold text-zinc-400 hover:text-white whitespace-nowrap transition">Bots & Tools</button>
+        <button data-tab="community" class="admin-tab px-3.5 py-2 rounded-xl border border-transparent text-xs font-semibold text-zinc-400 hover:text-white whitespace-nowrap transition">Polls, News & Inbox</button>
+        <button data-tab="security" class="admin-tab px-3.5 py-2 rounded-xl border border-transparent text-xs font-semibold text-zinc-400 hover:text-white whitespace-nowrap transition">Security</button>
+      </div>
+
+      <!-- Content -->
+      <div class="p-5 overflow-y-auto flex-1 space-y-6">
+
+        <!-- TAB: BRANDING & THEME -->
+        <div id="tab-branding" class="admin-pane space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Channel Name</label>
+              <input id="editName" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Live Status</label>
+              <select id="editStatus" class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white">
+                <option value="LIVE">LIVE NOW (Equalizer ON)</option>
+                <option value="NEW">NEW VIDEO</option>
+                <option value="OFFLINE">OFFLINE</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Status Custom Text</label>
+              <input id="editStatusText" type="text" placeholder="e.g. Live on YouTube!" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Avatar / Logo URL</label>
+              <input id="editAvatar" type="url" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs text-zinc-400 mb-1">Tagline / Bio</label>
+              <textarea id="editTagline" rows="2" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white resize-none"></textarea>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-white/10">
+            <div><label class="block text-xs text-zinc-400 mb-1">YouTube URL</label><input id="editYoutube" type="url" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white" /></div>
+            <div><label class="block text-xs text-zinc-400 mb-1">Discord URL</label><input id="editDiscord" type="url" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white" /></div>
+            <div><label class="block text-xs text-zinc-400 mb-1">Instagram URL</label><input id="editInstagram" type="url" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white" /></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-white/10">
+            <div><label class="block text-xs text-zinc-400 mb-1">Subscribers</label><input id="editSubs" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white" /></div>
+            <div><label class="block text-xs text-zinc-400 mb-1">Discord Members</label><input id="editDiscordCount" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white" /></div>
+            <div><label class="block text-xs text-zinc-400 mb-1">Total Views</label><input id="editViews" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white" /></div>
+          </div>
+
+          <!-- 3 Built-in Creative Themes -->
+          <div class="pt-3 border-t border-white/10">
+            <label class="block text-xs font-semibold text-zinc-300 mb-2">Accent Color Theme</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <button type="button" data-theme-pick="coral" class="theme-pick-btn p-3 rounded-2xl border border-white/10 bg-black/30 hover:border-orange-400 text-left transition flex items-center gap-3">
+                <span class="w-6 h-6 rounded-full shrink-0" style="background: linear-gradient(135deg,#FF5E3A,#8B5CF6)"></span>
+                <div><p class="text-xs font-bold text-white">Sunset Coral</p><p class="text-[10px] text-zinc-400">Coral + Violet</p></div>
+              </button>
+              <button type="button" data-theme-pick="violet" class="theme-pick-btn p-3 rounded-2xl border border-white/10 bg-black/30 hover:border-violet-400 text-left transition flex items-center gap-3">
+                <span class="w-6 h-6 rounded-full shrink-0" style="background: linear-gradient(135deg,#8B5CF6,#EC4899)"></span>
+                <div><p class="text-xs font-bold text-white">Cyber Violet</p><p class="text-[10px] text-zinc-400">Violet + Pink</p></div>
+              </button>
+              <button type="button" data-theme-pick="emerald" class="theme-pick-btn p-3 rounded-2xl border border-white/10 bg-black/30 hover:border-emerald-400 text-left transition flex items-center gap-3">
+                <span class="w-6 h-6 rounded-full shrink-0" style="background: linear-gradient(135deg,#10B981,#06B6D4)"></span>
+                <div><p class="text-xs font-bold text-white">Emerald Pulse</p><p class="text-[10px] text-zinc-400">Mint + Cyan</p></div>
+              </button>
+            </div>
+          </div>
+
+          <button id="saveBrandingBtn" class="btn-accent px-6 py-2.5 rounded-xl font-semibold text-sm">Save Branding & Theme</button>
+        </div>
+
+        <!-- TAB: VIDEOS & SCHEDULE -->
+        <div id="tab-videos" class="admin-pane hidden space-y-6">
+          <!-- Add / Edit Video -->
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3">
+            <h3 id="videoFormHeading" class="text-sm font-bold text-white">Add New Video</h3>
+            <input id="vidEditId" type="hidden" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="vidTitle" type="text" placeholder="Video Title" class="px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-sm text-white" />
+              <input id="vidDate" type="text" placeholder="Date (e.g. Dec 23, 2026)" class="px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-sm text-white" />
+            </div>
+            <input id="vidUrl" type="url" placeholder="YouTube URL (https://youtube.com/watch?v=...)" class="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-sm text-white" />
+            <textarea id="vidDesc" rows="2" placeholder="Short video description..." class="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-sm text-white resize-none"></textarea>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <label class="inline-flex items-center gap-2 text-xs text-zinc-200 cursor-pointer">
+                <input id="vidIsLatest" type="checkbox" class="rounded accent-orange-500" />
+                Set as <strong>Latest Video</strong> (shows on Home Page)
+              </label>
+              <div class="flex gap-2">
+                <button id="cancelVidEditBtn" type="button" class="hidden px-4 py-2 rounded-xl bg-white/10 text-xs font-semibold text-zinc-200">Cancel</button>
+                <button id="saveVidBtn" type="button" class="btn-accent px-5 py-2 rounded-xl font-semibold text-xs">Save Video</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">Uploaded Videos</h3>
+            <div id="adminVideosList" class="space-y-2"></div>
+          </div>
+
+          <!-- Weekly Upload Schedule CRUD -->
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3">
+            <h3 class="text-sm font-bold text-white">Weekly Upload Schedule</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="schedDay" type="text" placeholder="Day (e.g. Friday)" class="px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white" />
+              <input id="schedTime" type="text" placeholder="Time (e.g. 6:00 PM)" class="px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white" />
+              <input id="schedLabel" type="text" placeholder="What drops?" class="px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white" />
+            </div>
+            <button id="addSchedBtn" type="button" class="btn-accent px-4 py-2 rounded-xl font-semibold text-xs">Add Schedule Slot</button>
+            <div id="adminScheduleList" class="space-y-2 pt-2 border-t border-white/10"></div>
+          </div>
+        </div>
+
+        <!-- TAB: COMMUNITY CARDS -->
+        <div id="tab-cards" class="admin-pane hidden space-y-6">
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3">
+            <h3 id="cardFormHeading" class="text-sm font-bold text-white">Add Extra Community Card</h3>
+            <input id="cardEditId" type="hidden" />
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input id="cardTitle" type="text" placeholder="Card Title (e.g. Minecraft SMP)" class="px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-sm text-white" />
+              <select id="cardCategory" class="px-3.5 py-2 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white">
+                <option value="Server">Server</option>
+                <option value="Download">Download</option>
+                <option value="Giveaway">Giveaway</option>
+                <option value="Merch">Merch</option>
+                <option value="Rules">Rules</option>
+                <option value="Link">Link</option>
+              </select>
+              <input id="cardIcon" type="text" value="🎮" placeholder="Emoji Icon" class="px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-sm text-white" />
+            </div>
+            <textarea id="cardDesc" rows="2" placeholder="Description..." class="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-sm text-white resize-none"></textarea>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input id="cardUrl" type="text" placeholder="URL or Server IP to copy" class="sm:col-span-2 px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-sm text-white" />
+              <input id="cardBtnText" type="text" placeholder="Button (e.g. Copy IP)" class="px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-sm text-white" />
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <label class="inline-flex items-center gap-2 text-xs text-zinc-200 cursor-pointer">
+                <input id="cardIsCopy" type="checkbox" class="rounded accent-orange-500" />
+                One-click Copy button (best for Server IPs)
+              </label>
+              <div class="flex gap-2">
+                <button id="cancelCardEditBtn" type="button" class="hidden px-4 py-2 rounded-xl bg-white/10 text-xs font-semibold text-zinc-200">Cancel</button>
+                <button id="saveCardBtn" type="button" class="btn-accent px-5 py-2 rounded-xl font-semibold text-xs">Save Card</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="adminCardsList" class="space-y-2"></div>
+        </div>
+
+        <!-- TAB: BOTS & TOOLS -->
+        <div id="tab-bots" class="admin-pane hidden space-y-6">
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3">
+            <h3 id="botFormHeading" class="text-sm font-bold text-white">Add Discord Bot or Tool</h3>
+            <input id="botEditId" type="hidden" />
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input id="botName" type="text" placeholder="Bot / Tool Name" class="px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-sm text-white" />
+              <input id="botPrefix" type="text" placeholder="Prefix (e.g. / or !)" value="/" class="px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-sm text-white" />
+              <select id="botStatus" class="px-3.5 py-2 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white">
+                <option value="Online">Online</option>
+                <option value="Beta">Beta</option>
+                <option value="Offline">Offline</option>
+              </select>
+            </div>
+            <textarea id="botDesc" rows="2" placeholder="What does this bot or tool do?" class="w-full px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-sm text-white resize-none"></textarea>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="botFeatures" type="text" placeholder="Features (comma separated: Music,Moderation,XP)" class="px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-sm text-white" />
+              <input id="botUrl" type="url" placeholder="Invite / Docs URL" class="px-3.5 py-2 rounded-xl bg-black/40 border border-white/10 text-sm text-white" />
+            </div>
+            <div class="flex justify-end gap-2">
+              <button id="cancelBotEditBtn" type="button" class="hidden px-4 py-2 rounded-xl bg-white/10 text-xs font-semibold text-zinc-200">Cancel</button>
+              <button id="saveBotBtn" type="button" class="btn-accent px-5 py-2 rounded-xl font-semibold text-xs">Save Bot / Tool</button>
+            </div>
+          </div>
+
+          <div id="adminBotsList" class="space-y-2"></div>
+        </div>
+
+        <!-- TAB: POLLS, NEWS & INBOX -->
+        <div id="tab-community" class="admin-pane hidden space-y-6">
+          <!-- Announcements -->
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3">
+            <h3 class="text-sm font-bold text-white">Announcements</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="annTitle" type="text" placeholder="Headline" class="sm:col-span-2 px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white" />
+              <input id="annTag" type="text" value="News" placeholder="Tag" class="px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white" />
+            </div>
+            <textarea id="annBody" rows="2" placeholder="Announcement text..." class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white resize-none"></textarea>
+            <button id="addAnnBtn" type="button" class="btn-accent px-4 py-2 rounded-xl font-semibold text-xs">Post Announcement</button>
+            <div id="adminAnnList" class="space-y-2 pt-2 border-t border-white/10"></div>
+          </div>
+
+          <!-- Poll -->
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3">
+            <h3 class="text-sm font-bold text-white">Community Poll</h3>
+            <input id="editPollQuestion" type="text" placeholder="Question" class="w-full px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white" />
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input id="editPollOpt0" type="text" placeholder="Option 1" class="px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white" />
+              <input id="editPollOpt1" type="text" placeholder="Option 2" class="px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white" />
+              <input id="editPollOpt2" type="text" placeholder="Option 3" class="px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-xs text-white" />
+            </div>
+            <button id="savePollBtn" type="button" class="btn-accent px-4 py-2 rounded-xl font-semibold text-xs">Update Poll & Reset Votes</button>
+          </div>
+
+          <!-- Fan Inbox -->
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-white">Fan Ideas Inbox</h3>
+              <span id="adminInboxCount" class="text-xs text-zinc-400">0</span>
+            </div>
+            <div id="adminInboxList" class="space-y-2 max-h-64 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- TAB: SECURITY -->
+        <div id="tab-security" class="admin-pane hidden space-y-5">
+          <div class="bg-white/5 border border-white/10 rounded-2xl p-5 space-y-4 max-w-md">
+            <h3 class="text-sm font-bold text-white">Admin Password & Recovery Code</h3>
+            <p class="text-xs text-zinc-400">The Recovery Code lets you reset your password from the login screen if you ever forget it.</p>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">New Admin Password (leave blank to keep)</label>
+              <input id="secNewPassword" type="password" placeholder="New Password" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs text-zinc-400 mb-1">Master Recovery Code (leave blank to keep)</label>
+              <input id="secNewRecovery" type="text" placeholder="e.g. RESET-2026" class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/10 text-sm text-white" />
+            </div>
+            <button id="saveSecurityBtn" type="button" class="btn-accent px-5 py-2.5 rounded-xl font-semibold text-sm">Update Security Settings</button>
+          </div>
+          <div class="text-xs text-zinc-500 space-y-1">
+            <p><strong>Secret ways to open this panel:</strong></p>
+            <p>• Click the <code class="text-zinc-300">©</code> symbol in the footer <strong>5 times quickly</strong> (within 3 seconds).</p>
+            <p>• Press <code class="text-zinc-300">Ctrl + Shift + A</code> (or <code class="text-zinc-300">Cmd + Shift + A</code> on Mac).</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase + SPA Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, doc, setDoc, onSnapshot,
+      collection, addDoc, deleteDoc, updateDoc
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const THEMES = {
+      coral:   { a1: "#FF5E3A", a2: "#8B5CF6", a3: "#10B981", soft: "rgba(255,94,58,0.14)",  border: "rgba(255,94,58,0.38)",  glow: "rgba(255,94,58,0.24)" },
+      violet:  { a1: "#8B5CF6", a2: "#EC4899", a3: "#38BDF8", soft: "rgba(139,92,246,0.15)", border: "rgba(139,92,246,0.40)", glow: "rgba(139,92,246,0.25)" },
+      emerald: { a1: "#10B981", a2: "#06B6D4", a3: "#F59E0B", soft: "rgba(16,185,129,0.14)", border: "rgba(16,185,129,0.38)", glow: "rgba(16,185,129,0.24)" }
+    };
+
+    const DEFAULT_CONFIG = {
+      name: "APEX PLAYS",
+      tagline: "High-energy gaming challenges, custom SMP builds, Discord bots, and late-night community streams.",
+      avatarUrl: "https://placehold.co/240x240/11131b/FF5E3A?text=AP",
+      status: "LIVE",
+      statusText: "Live on YouTube!",
+      themeKey: "coral",
+      youtubeUrl: "https://youtube.com",
+      discordUrl: "https://discord.com",
+      instagramUrl: "https://instagram.com",
+      subsStat: "128K",
+      discordStat: "9,240",
+      viewsStat: "19.6M",
+      adminPassword: "admin123",
+      recoveryCode: "RESET-2026"
+    };
+
+    const DEFAULT_VIDEOS = [
+      {
+        id: "seed-v1",
+        title: "I Survived 100 Days in Hardcore Skyblock (Insane Finale)",
+        url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+        description: "Custom bosses, massive floating castles, and the wildest community build event yet.",
+        date: "Dec 20, 2026",
+        isLatest: true,
+        createdAt: Date.now()
+      },
+      {
+        id: "seed-v2",
+        title: "Building the Ultimate Secret Base on the SMP",
+        url: "https://www.youtube.com/watch?v=M7lc1UVf-VE",
+        description: "Hidden redstone doors, underwater vaults, and zero chances of getting raided.",
+        date: "Dec 14, 2026",
+        isLatest: false,
+        createdAt: Date.now() - 86400000 * 6
+      }
+    ];
+
+    const DEFAULT_SCHEDULE = [
+      { id: "s1", day: "Tuesday", time: "6:00 PM", label: "Main Channel Challenge" },
+      { id: "s2", day: "Thursday", time: "8:00 PM", label: "Discord Community Night" },
+      { id: "s3", day: "Saturday", time: "5:00 PM", label: "Live Stream Event" }
+    ];
+
+    const DEFAULT_CARDS = [
+      {
+        id: "c1",
+        title: "Minecraft SMP Server",
+        category: "Server",
+        icon: "🎮",
+        description: "Season 4 Survival with custom enchants, player shops, and weekend events.",
+        url: "play.apexplays.gg",
+        buttonText: "Copy Server IP",
+        isCopy: true,
+        visible: true
+      },
+      {
+        id: "c2",
+        title: "FPS Boost Texture Pack",
+        category: "Download",
+        icon: "📦",
+        description: "Clean 16x pack used in every upload for sharp visuals and max frames.",
+        url: "https://example.com",
+        buttonText: "Download Pack",
+        isCopy: false,
+        visible: true
+      },
+      {
+        id: "c3",
+        title: "Monthly Nitro Giveaway",
+        category: "Giveaway",
+        icon: "🎁",
+        description: "Jump into Discord and react in #giveaways before Sunday night to enter.",
+        url: "https://discord.com",
+        buttonText: "Enter Giveaway",
+        isCopy: false,
+        visible: true
+      }
+    ];
+
+    const DEFAULT_BOTS = [
+      {
+        id: "b1",
+        name: "ApexGuard Bot",
+        prefix: "/",
+        status: "Online",
+        description: "All-in-one moderation, auto-roles, welcome cards, and leveling for the community server.",
+        features: "Auto-Mod, XP Levels, Ticket System, Welcome Cards",
+        url: "https://discord.com",
+        visible: true
+      },
+      {
+        id: "b2",
+        name: "ClipAlert Bot",
+        prefix: "!",
+        status: "Beta",
+        description: "Instantly pings Discord when a new YouTube video or live stream goes up.",
+        features: "YouTube Alerts, Stream Ping, Clip Voting",
+        url: "https://discord.com",
+        visible: true
+      }
+    ];
+
+    const DEFAULT_ANNOUNCEMENTS = [
+      { id: "a1", tag: "Event", title: "100-Player Saturday Tournament", body: "Sign-ups are live in Discord. Winner gets a custom role and shoutout!", createdAt: Date.now() - 3600000 },
+      { id: "a2", tag: "Update", title: "New Multi-Page Creator Hub", body: "Dedicated pages for Videos, Servers, Bots & Tools, and Fan Ideas are now live.", createdAt: Date.now() - 86400000 }
+    ];
+
+    const DEFAULT_POLL = {
+      question: "What should the next video be?",
+      options: ["100 Days Hardcore", "Hide & Seek w/ Subs", "Viewer Setup Roasts"],
+      votes: [44, 31, 22]
+    };
+
+    let state = {
+      config: { ...DEFAULT_CONFIG },
+      videos: [...DEFAULT_VIDEOS],
+      schedule: [...DEFAULT_SCHEDULE],
+      cards: [...DEFAULT_CARDS],
+      bots: [...DEFAULT_BOTS],
+      announcements: [...DEFAULT_ANNOUNCEMENTS],
+      poll: { ...DEFAULT_POLL },
+      messages: []
+    };
+
+    let currentPage = "home";
+    let useCloud = false;
+    let db = null;
+    let appId = typeof __app_id !== "undefined" ? __app_id : "creator-hub-spa";
+    let votedThisSession = false;
+
+    // --- Helpers ---
+    function esc(s = "") {
+      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");
+    }
+
+    function showToast(msg, type = "success") {
+      const c = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs font-semibold shadow-2xl backdrop-blur-md transition-all duration-300 translate-y-2 opacity-0 flex items-center gap-2 ${
+        type === "error" ? "bg-red-600/90 text-white border-red-400/50" : "bg-zinc-900/95 text-white border-white/15"
+      }`;
+      el.innerHTML = `<span>${type === "error" ? "⚠️" : "✅"}</span><span>${esc(msg)}</span>`;
+      c.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove("translate-y-2", "opacity-0"));
+      setTimeout(() => { el.classList.add("opacity-0","translate-y-2"); setTimeout(() => el.remove(), 300); }, 2800);
+    }
+
+    function copyText(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.left = "-9999px";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); showToast(`Copied: ${text}`); }
+      catch { showToast("Copy failed", "error"); }
+      ta.remove();
+    }
+
+    function getYtId(url = "") {
+      const m = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+
+    function applyTheme(key) {
+      const t = THEMES[key] || THEMES.coral;
+      const r = document.documentElement.style;
+      r.setProperty("--accent", t.a1);
+      r.setProperty("--accent-2", t.a2);
+      r.setProperty("--accent-3", t.a3);
+      r.setProperty("--accent-soft", t.soft);
+      r.setProperty("--accent-border", t.border);
+      r.setProperty("--accent-glow", t.glow);
+    }
+
+    // --- SPA Navigation ---
+    function navigate(page) {
+      currentPage = page;
+      document.querySelectorAll(".page-view").forEach(sec => sec.classList.add("hidden"));
+      const target = document.getElementById(`page-${page}`);
+      if (target) target.classList.remove("hidden");
+
+      document.querySelectorAll(".nav-link").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.nav === page);
+      });
+      document.getElementById("mobileMenu").classList.add("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.querySelectorAll("[data-nav]").forEach(btn => {
+      btn.addEventListener("click", () => navigate(btn.dataset.nav));
+    });
+    document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+      document.getElementById("mobileMenu").classList.toggle("hidden");
+    });
+
+    // Scroll progress bar
+    window.addEventListener("scroll", () => {
+      const h = document.documentElement;
+      const pct = (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById("scrollProgress").style.width = `${Math.min(100, Math.max(0, pct))}%`;
+    });
+
+    // --- Secret Admin Triggers ---
+    // 1) Click © 5 times within 3 seconds
+    let clickCount = 0;
+    let clickTimer = null;
+    document.getElementById("secretTrigger").addEventListener("click", () => {
+      clickCount++;
+      clearTimeout(clickTimer);
+      if (clickCount >= 5) {
+        clickCount = 0;
+        openLoginModal();
+      } else {
+        clickTimer = setTimeout(() => { clickCount = 0; }, 3000);
+      }
+    });
+
+    // 2) Ctrl+Shift+A or Cmd+Shift+A
+    window.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "a") {
+        e.preventDefault();
+        openLoginModal();
+      }
+    });
+
+    // --- Render ---
+    function renderVideoCardLarge(v) {
+      if (!v) return `<div class="p-8 text-center text-sm text-zinc-400">No videos added yet.</div>`;
+      const ytId = getYtId(v.url);
+      const thumb = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : "https://placehold.co/1280x720/11131b/FF5E3A?text=Latest+Video";
+      return `
+        <div class="grid grid-cols-1 md:grid-cols-5">
+          <a href="${esc(v.url)}" target="_blank" rel="noopener" class="md:col-span-3 relative aspect-video bg-zinc-900 group block overflow-hidden">
+            <img src="${thumb}" onerror="this.src='https://placehold.co/1280x720/11131b/FF5E3A?text=Video'" alt="${esc(v.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+            <div class="absolute inset-0 bg-black/35 group-hover:bg-black/20 transition flex items-center justify-center">
+              <span class="w-16 h-16 rounded-full btn-accent flex items-center justify-center group-hover:scale-110 transition">
+                <svg class="w-7 h-7 ml-1 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              </span>
+            </div>
+          </a>
+          <div class="md:col-span-2 p-6 flex flex-col justify-between">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider accent-text mb-2">
+                <span class="w-1.5 h-1.5 rounded-full accent-bg"></span> Latest Video
+              </span>
+              <h3 class="font-display text-xl font-bold text-white leading-snug">${esc(v.title)}</h3>
+              <p class="text-xs text-zinc-400 mt-2 leading-relaxed">${esc(v.description || "")}</p>
+            </div>
+            <div class="mt-5 flex items-center justify-between gap-2">
+              <span class="text-[11px] text-zinc-500">${esc(v.date || "")}</span>
+              <a href="${esc(v.url)}" target="_blank" rel="noopener" class="btn-accent px-4 py-2 rounded-xl text-xs font-semibold">Watch Now →</a>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      const c = state.config;
+      applyTheme(c.themeKey || "coral");
+      document.title = `${c.name} — Creator Hub`;
+      document.getElementById("navName").textContent = c.name;
+      document.getElementById("heroName").textContent = c.name;
+      document.getElementById("footerName").textContent = c.name;
+      document.getElementById("footerYear").textContent = new Date().getFullYear();
+
+      const avatar = c.avatarUrl || DEFAULT_CONFIG.avatarUrl;
+      document.getElementById("navAvatar").src = avatar;
+      document.getElementById("heroAvatar").src = avatar;
+      document.getElementById("heroTagline").textContent = c.tagline;
+
+      // Live Status Pill with Equalizer
+      const pill = document.getElementById("liveStatusPill");
+      if (c.status === "LIVE") {
+        pill.innerHTML = `
+          <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-500/15 border border-red-500/35 text-red-300 text-xs font-bold">
+            <span class="w-2 h-2 rounded-full bg-red-500 live-dot"></span>
+            <span>${esc(c.statusText || "LIVE NOW")}</span>
+            <span class="inline-flex items-end gap-[2px] h-3 ml-0.5">
+              <span class="w-[3px] rounded-full bg-red-400 eq-1"></span>
+              <span class="w-[3px] rounded-full bg-red-400 eq-2"></span>
+              <span class="w-[3px] rounded-full bg-red-400 eq-3"></span>
+            </span>
+          </span>`;
+      } else if (c.status === "NEW") {
+        pill.innerHTML = `<span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full accent-soft-bg border accent-border accent-text text-xs font-bold"><span class="w-2 h-2 rounded-full accent-bg"></span>${esc(c.statusText || "NEW VIDEO OUT")}</span>`;
+      } else {
+        pill.innerHTML = `<span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-zinc-400 text-xs font-semibold">⚫ ${esc(c.statusText || "Creator Offline")}</span>`;
+      }
+
+      // Socials & Stats
+      document.getElementById("btnYoutube").href = c.youtubeUrl || "#";
+      document.getElementById("btnDiscord").href = c.discordUrl || "#";
+      document.getElementById("btnInstagram").href = c.instagramUrl || "#";
+      document.getElementById("videosPageYtBtn").href = c.youtubeUrl || "#";
+      document.getElementById("communityDiscordBtn").href = c.discordUrl || "#";
+      document.getElementById("statSubs").textContent = c.subsStat;
+      document.getElementById("statDiscord").textContent = c.discordStat;
+      document.getElementById("statViews").textContent = c.viewsStat;
+      document.getElementById("communityDiscordStat").textContent = `${c.discordStat}+ members`;
+
+      // Videos
+      const sortedVids = [...state.videos].sort((a,b) => (b.createdAt||0)-(a.createdAt||0));
+      const latestVid = sortedVids.find(v => v.isLatest) || sortedVids[0];
+      document.getElementById("homeLatestVideoWrap").innerHTML = renderVideoCardLarge(latestVid);
+      document.getElementById("videosFeaturedWrap").innerHTML = renderVideoCardLarge(latestVid);
+      document.getElementById("videosCountBadge").textContent = `${sortedVids.length} video${sortedVids.length===1?"":"s"}`;
+
+      document.getElementById("videosGrid").innerHTML = sortedVids.map(v => {
+        const ytId = getYtId(v.url);
+        const thumb = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : "https://placehold.co/640x360/11131b/FF5E3A?text=Video";
+        return `
+          <a href="${esc(v.url)}" target="_blank" rel="noopener" class="glass glass-hover rounded-2xl overflow-hidden flex flex-col group">
+            <div class="relative aspect-video bg-zinc-900 overflow-hidden">
+              <img src="${thumb}" onerror="this.src='https://placehold.co/640x360/11131b/FF5E3A?text=Video'" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+              ${v.isLatest ? `<span class="absolute top-2.5 left-2.5 text-[10px] font-bold uppercase px-2 py-0.5 rounded-full accent-bg text-white">Latest</span>` : ""}
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between">
+              <div>
+                <h3 class="font-display font-bold text-sm text-white leading-snug line-clamp-2">${esc(v.title)}</h3>
+                <p class="text-xs text-zinc-400 mt-1.5 line-clamp-2">${esc(v.description||"")}</p>
+              </div>
+              <p class="text-[11px] text-zinc-500 mt-3">${esc(v.date||"")}</p>
+            </div>
+          </a>`;
+      }).join("") || `<p class="text-sm text-zinc-500 col-span-full">No videos uploaded yet.</p>`;
+
+      // Schedule
+      document.getElementById("scheduleList").innerHTML = state.schedule.map(s => `
+        <div class="p-3 rounded-xl bg-black/30 border border-white/5 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold text-white">${esc(s.label)}</p>
+            <p class="text-[11px] text-zinc-400">${esc(s.day)}</p>
+          </div>
+          <span class="text-[11px] font-semibold accent-text shrink-0">${esc(s.time)}</span>
+        </div>`).join("") || `<p class="text-xs text-zinc-500">No schedule slots set.</p>`;
+
+      // Community Cards
+      const visCards = state.cards.filter(x => x.visible !== false);
+      document.getElementById("cardsCountBadge").textContent = `${visCards.length} card${visCards.length===1?"":"s"}`;
+      document.getElementById("communityCardsGrid").innerHTML = visCards.map(card => `
+        <div class="glass glass-hover rounded-2xl p-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <span class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-xl">${esc(card.icon||"✨")}</span>
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full accent-soft-bg accent-text border accent-border">${esc(card.category||"Link")}</span>
+            </div>
+            <h3 class="font-display text-base font-bold text-white">${esc(card.title)}</h3>
+            <p class="text-xs text-zinc-400 mt-1.5 leading-relaxed">${esc(card.description||"")}</p>
+          </div>
+          ${card.isCopy
+            ? `<button data-copy="${esc(card.url)}" class="copy-btn mt-4 w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-white transition">📋 ${esc(card.buttonText||"Copy")}</button>`
+            : `<a href="${esc(card.url)}" target="_blank" rel="noopener" class="mt-4 w-full py-2.5 rounded-xl btn-accent text-xs font-semibold text-center block">${esc(card.buttonText||"Open")} →</a>`
+          }
+        </div>`).join("") || `<div class="col-span-full glass rounded-2xl p-8 text-center text-sm text-zinc-500">No community cards yet.</div>`;
+
+      document.querySelectorAll(".copy-btn").forEach(b => b.addEventListener("click", () => copyText(b.dataset.copy)));
+
+      // Bots & Tools
+      const visBots = state.bots.filter(b => b.visible !== false);
+      document.getElementById("botsGrid").innerHTML = visBots.map(b => {
+        const statusCls = b.status === "Online"
+          ? "bg-emerald-500/15 text-emerald-400 border-emerald-500/30"
+          : b.status === "Beta"
+            ? "bg-amber-500/15 text-amber-400 border-amber-500/30"
+            : "bg-zinc-700/30 text-zinc-400 border-white/10";
+        const tags = (b.features || "").split(",").map(x => x.trim()).filter(Boolean);
+        return `
+          <div class="glass glass-hover rounded-2xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-lg">🤖</span>
+                  <div>
+                    <h3 class="font-display font-bold text-white text-base leading-tight">${esc(b.name)}</h3>
+                    <span class="text-[11px] font-mono text-zinc-400">Prefix: <strong class="text-white">${esc(b.prefix||"/")}</strong></span>
+                  </div>
+                </div>
+                <span class="text-[10px] font-bold uppercase px-2.5 py-0.5 rounded-full border ${statusCls}">${esc(b.status)}</span>
+              </div>
+              <p class="text-xs text-zinc-400 leading-relaxed">${esc(b.description||"")}</p>
+              ${tags.length ? `<div class="flex flex-wrap gap-1.5 mt-3">${tags.map(t => `<span class="text-[10px] px-2 py-0.5 rounded-md bg-white/5 text-zinc-300 border border-white/10">${esc(t)}</span>`).join("")}</div>` : ""}
+            </div>
+            <a href="${esc(b.url||"#")}" target="_blank" rel="noopener" class="mt-4 w-full py-2.5 rounded-xl btn-accent text-xs font-semibold text-center block">Invite / View Docs →</a>
+          </div>`;
+      }).join("") || `<div class="col-span-full glass rounded-2xl p-8 text-center text-sm text-zinc-500">No bots or tools added yet.</div>`;
+
+      // Poll
+      const p = state.poll || DEFAULT_POLL;
+      document.getElementById("pollQuestion").textContent = p.question;
+      const total = (p.votes||[]).reduce((s,n) => s + (Number(n)||0), 0);
+      document.getElementById("pollTotalVotes").textContent = `${total} vote${total===1?"":"s"}`;
+      const pWrap = document.getElementById("pollOptionsContainer");
+      pWrap.innerHTML = (p.options||[]).map((opt, i) => {
+        const pct = total > 0 ? Math.round(((Number(p.votes[i])||0) / total) * 100) : 0;
+        return `
+          <button data-vote-idx="${i}" class="poll-btn w-full text-left relative overflow-hidden rounded-xl border border-white/10 bg-black/30 hover:border-white/25 p-3 transition">
+            <div class="absolute inset-y-0 left-0 accent-soft-bg transition-all duration-500" style="width:${pct}%"></div>
+            <div class="relative flex justify-between text-xs font-semibold"><span>${esc(opt)}</span><span class="accent-text">${pct}%</span></div>
+          </button>`;
+      }).join("");
+      pWrap.querySelectorAll(".poll-btn").forEach(b => b.addEventListener("click", () => handleVote(Number(b.dataset.voteIdx))));
+
+      // Announcements
+      document.getElementById("announcementsList").innerHTML = [...state.announcements].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).map(a => `
+        <div class="p-4 rounded-2xl bg-black/30 border border-white/5">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <h3 class="text-sm font-bold text-white">${esc(a.title)}</h3>
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-white/5 text-zinc-300 border border-white/10">${esc(a.tag||"News")}</span>
+          </div>
+          <p class="text-xs text-zinc-400 leading-relaxed">${esc(a.body)}</p>
+        </div>`).join("") || `<p class="text-xs text-zinc-500">No announcements yet.</p>`;
+
+      // Fan Wall
+      const msgs = [...state.messages].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+      document.getElementById("fanWallCount").textContent = `${msgs.length} message${msgs.length===1?"":"s"}`;
+      document.getElementById("fanWallList").innerHTML = msgs.map(m => `
+        <div class="p-3.5 rounded-2xl bg-black/30 border border-white/5">
+          <p class="text-xs font-bold accent-text mb-1">${esc(m.name)}</p>
+          <p class="text-xs text-zinc-300 break-words leading-relaxed">${esc(m.message)}</p>
+        </div>`).join("") || `<div class="col-span-full border border-dashed border-white/10 rounded-2xl p-6 text-center text-xs text-zinc-500">Be the first to drop a video idea!</div>`;
+
+      renderAdminLists();
+    }
+
+    function renderAdminLists() {
+      // Videos
+      document.getElementById("adminVideosList").innerHTML = state.videos.map(v => `
+        <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-black/30 border border-white/10">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-white truncate">${esc(v.title)} ${v.isLatest ? '<span class="text-[10px] accent-text">(Latest)</span>' : ''}</p>
+            <p class="text-[11px] text-zinc-400 truncate">${esc(v.date||"")} • ${esc(v.url)}</p>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button data-edit-vid="${v.id}" class="px-2.5 py-1 rounded-lg bg-white/5 text-[11px] accent-text font-semibold">Edit</button>
+            <button data-del-vid="${v.id}" class="px-2.5 py-1 rounded-lg bg-red-500/10 text-[11px] text-red-400 font-semibold">Delete</button>
+          </div>
+        </div>`).join("") || `<p class="text-xs text-zinc-500">No videos.</p>`;
+
+      document.querySelectorAll("[data-edit-vid]").forEach(btn => btn.addEventListener("click", () => {
+        const v = state.videos.find(x => x.id === btn.dataset.editVid);
+        if (!v) return;
+        document.getElementById("vidEditId").value = v.id;
+        document.getElementById("vidTitle").value = v.title;
+        document.getElementById("vidDate").value = v.date || "";
+        document.getElementById("vidUrl").value = v.url;
+        document.getElementById("vidDesc").value = v.description || "";
+        document.getElementById("vidIsLatest").checked = !!v.isLatest;
+        document.getElementById("videoFormHeading").textContent = "Edit Video";
+        document.getElementById("cancelVidEditBtn").classList.remove("hidden");
+      }));
+
+      document.querySelectorAll("[data-del-vid]").forEach(btn => btn.addEventListener("click", async () => {
+        const id = btn.dataset.delVid;
+        if (useCloud) await deleteDoc(doc(db,"artifacts",appId,"public","data","videos",id));
+        else { state.videos = state.videos.filter(x => x.id !== id); renderAll(); }
+        showToast("Video deleted");
+      }));
+
+      // Schedule
+      document.getElementById("adminScheduleList").innerHTML = state.schedule.map(s => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-black/30 border border-white/5">
+          <span class="text-xs text-zinc-200"><strong>${esc(s.day)}</strong> ${esc(s.time)} — ${esc(s.label)}</span>
+          <button data-del-sched="${s.id}" class="px-2 py-1 rounded bg-red-500/10 text-[11px] text-red-400">Delete</button>
+        </div>`).join("");
+      document.querySelectorAll("[data-del-sched]").forEach(btn => btn.addEventListener("click", async () => {
+        const id = btn.dataset.delSched;
+        if (useCloud) await deleteDoc(doc(db,"artifacts",appId,"public","data","schedule",id));
+        else { state.schedule = state.schedule.filter(x => x.id !== id); renderAll(); }
+        showToast("Schedule slot removed");
+      }));
+
+      // Cards
+      document.getElementById("adminCardsList").innerHTML = state.cards.map(c => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-black/30 border border-white/10">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-white truncate">${esc(c.icon)} ${esc(c.title)} ${c.visible===false?'<span class="text-amber-400">(Hidden)</span>':''}</p>
+            <p class="text-[11px] text-zinc-400 truncate">${esc(c.category)} • ${esc(c.url)}</p>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button data-tog-card="${c.id}" class="px-2.5 py-1 rounded-lg bg-white/5 text-[11px] text-zinc-300">${c.visible===false?"Show":"Hide"}</button>
+            <button data-edit-card="${c.id}" class="px-2.5 py-1 rounded-lg bg-white/5 text-[11px] accent-text">Edit</button>
+            <button data-del-card="${c.id}" class="px-2.5 py-1 rounded-lg bg-red-500/10 text-[11px] text-red-400">Delete</button>
+          </div>
+        </div>`).join("");
+      document.querySelectorAll("[data-tog-card]").forEach(b => b.addEventListener("click", async () => {
+        const item = state.cards.find(x => x.id === b.dataset.togCard);
+        if (!item) return;
+        const v = item.visible === false ? true : false;
+        if (useCloud) await updateDoc(doc(db,"artifacts",appId,"public","data","cards",item.id), { visible: v });
+        else { item.visible = v; renderAll(); }
+      }));
+      document.querySelectorAll("[data-edit-card]").forEach(b => b.addEventListener("click", () => {
+        const c = state.cards.find(x => x.id === b.dataset.editCard);
+        if (!c) return;
+        document.getElementById("cardEditId").value = c.id;
+        document.getElementById("cardTitle").value = c.title;
+        document.getElementById("cardCategory").value = c.category;
+        document.getElementById("cardIcon").value = c.icon;
+        document.getElementById("cardDesc").value = c.description || "";
+        document.getElementById("cardUrl").value = c.url;
+        document.getElementById("cardBtnText").value = c.buttonText || "";
+        document.getElementById("cardIsCopy").checked = !!c.isCopy;
+        document.getElementById("cardFormHeading").textContent = "Edit Community Card";
+        document.getElementById("cancelCardEditBtn").classList.remove("hidden");
+      }));
+      document.querySelectorAll("[data-del-card]").forEach(b => b.addEventListener("click", async () => {
+        const id = b.dataset.delCard;
+        if (useCloud) await deleteDoc(doc(db,"artifacts",appId,"public","data","cards",id));
+        else { state.cards = state.cards.filter(x => x.id !== id); renderAll(); }
+        showToast("Card deleted");
+      }));
+
+      // Bots
+      document.getElementById("adminBotsList").innerHTML = state.bots.map(b => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-black/30 border border-white/10">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-white truncate">🤖 ${esc(b.name)} <span class="text-zinc-400">(${esc(b.status)})</span> ${b.visible===false?'<span class="text-amber-400">(Hidden)</span>':''}</p>
+            <p class="text-[11px] text-zinc-400 truncate">Prefix: ${esc(b.prefix)} • ${esc(b.url)}</p>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button data-tog-bot="${b.id}" class="px-2.5 py-1 rounded-lg bg-white/5 text-[11px] text-zinc-300">${b.visible===false?"Show":"Hide"}</button>
+            <button data-edit-bot="${b.id}" class="px-2.5 py-1 rounded-lg bg-white/5 text-[11px] accent-text">Edit</button>
+            <button data-del-bot="${b.id}" class="px-2.5 py-1 rounded-lg bg-red-500/10 text-[11px] text-red-400">Delete</button>
+          </div>
+        </div>`).join("");
+      document.querySelectorAll("[data-tog-bot]").forEach(btn => btn.addEventListener("click", async () => {
+        const item = state.bots.find(x => x.id === btn.dataset.togBot);
+        if (!item) return;
+        const v = item.visible === false ? true : false;
+        if (useCloud) await updateDoc(doc(db,"artifacts",appId,"public","data","bots",item.id), { visible: v });
+        else { item.visible = v; renderAll(); }
+      }));
+      document.querySelectorAll("[data-edit-bot]").forEach(btn => btn.addEventListener("click", () => {
+        const b = state.bots.find(x => x.id === btn.dataset.editBot);
+        if (!b) return;
+        document.getElementById("botEditId").value = b.id;
+        document.getElementById("botName").value = b.name;
+        document.getElementById("botPrefix").value = b.prefix || "/";
+        document.getElementById("botStatus").value = b.status || "Online";
+        document.getElementById("botDesc").value = b.description || "";
+        document.getElementById("botFeatures").value = b.features || "";
+        document.getElementById("botUrl").value = b.url || "";
+        document.getElementById("botFormHeading").textContent = "Edit Bot / Tool";
+        document.getElementById("cancelBotEditBtn").classList.remove("hidden");
+      }));
+      document.querySelectorAll("[data-del-bot]").forEach(btn => btn.addEventListener("click", async () => {
+        const id = btn.dataset.delBot;
+        if (useCloud) await deleteDoc(doc(db,"artifacts",appId,"public","data","bots",id));
+        else { state.bots = state.bots.filter(x => x.id !== id); renderAll(); }
+        showToast("Bot deleted");
+      }));
+
+      // Announcements
+      document.getElementById("adminAnnList").innerHTML = state.announcements.map(a => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-black/30 border border-white/5">
+          <span class="text-xs text-white truncate"><strong>${esc(a.tag)}:</strong> ${esc(a.title)}</span>
+          <button data-del-ann="${a.id}" class="px-2 py-1 rounded bg-red-500/10 text-[11px] text-red-400">Delete</button>
+        </div>`).join("");
+      document.querySelectorAll("[data-del-ann]").forEach(b => b.addEventListener("click", async () => {
+        const id = b.dataset.delAnn;
+        if (useCloud) await deleteDoc(doc(db,"artifacts",appId,"public","data","announcements",id));
+        else { state.announcements = state.announcements.filter(x => x.id !== id); renderAll(); }
+        showToast("Announcement deleted");
+      }));
+
+      // Inbox
+      document.getElementById("adminInboxCount").textContent = `${state.messages.length} messages`;
+      document.getElementById("adminInboxList").innerHTML = state.messages.map(m => `
+        <div class="flex items-start justify-between gap-2 p-2.5 rounded-xl bg-black/30 border border-white/5">
+          <div class="min-w-0"><p class="text-xs font-bold accent-text">${esc(m.name)}</p><p class="text-xs text-zinc-300 break-words">${esc(m.message)}</p></div>
+          <button data-del-msg="${m.id}" class="px-2 py-1 rounded bg-red-500/10 text-[11px] text-red-400 shrink-0">Delete</button>
+        </div>`).join("") || `<p class="text-xs text-zinc-500">Inbox empty.</p>`;
+      document.querySelectorAll("[data-del-msg]").forEach(b => b.addEventListener("click", async () => {
+        const id = b.dataset.delMsg;
+        if (useCloud) await deleteDoc(doc(db,"artifacts",appId,"public","data","messages",id));
+        else { state.messages = state.messages.filter(x => x.id !== id); renderAll(); }
+        showToast("Message deleted");
+      }));
+    }
+
+    // --- Modal Logic ---
+    const loginModal = document.getElementById("loginModal");
+    const adminModal = document.getElementById("adminModal");
+    const loginForm = document.getElementById("loginForm");
+    const resetForm = document.getElementById("resetForm");
+
+    function openLoginModal() {
+      loginForm.classList.remove("hidden");
+      resetForm.classList.add("hidden");
+      document.getElementById("loginModalTitle").textContent = "Creator Access";
+      document.getElementById("loginError").classList.add("hidden");
+      document.getElementById("resetError").classList.add("hidden");
+      document.getElementById("adminPassInput").value = "";
+      loginModal.classList.remove("hidden");
+      loginModal.classList.add("flex");
+      setTimeout(() => document.getElementById("adminPassInput").focus(), 60);
+    }
+
+    document.getElementById("closeLoginBtn").addEventListener("click", () => {
+      loginModal.classList.add("hidden"); loginModal.classList.remove("flex");
+    });
+    document.getElementById("closeAdminBtn").addEventListener("click", () => {
+      adminModal.classList.add("hidden"); adminModal.classList.remove("flex");
+    });
+    document.getElementById("showResetBtn").addEventListener("click", () => {
+      loginForm.classList.add("hidden"); resetForm.classList.remove("hidden");
+      document.getElementById("loginModalTitle").textContent = "Reset Admin Password";
+    });
+    document.getElementById("backToLoginBtn").addEventListener("click", () => {
+      resetForm.classList.add("hidden"); loginForm.classList.remove("hidden");
+      document.getElementById("loginModalTitle").textContent = "Creator Access";
+    });
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (document.getElementById("adminPassInput").value === (state.config.adminPassword || "admin123")) {
+        loginModal.classList.add("hidden"); loginModal.classList.remove("flex");
+        hydrateAdminInputs();
+        adminModal.classList.remove("hidden"); adminModal.classList.add("flex");
+      } else {
+        document.getElementById("loginError").classList.remove("hidden");
+      }
+    });
+
+    resetForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = document.getElementById("resetCodeInput").value.trim();
+      const nextPass = document.getElementById("resetNewPassInput").value.trim();
+      if (code === (state.config.recoveryCode || "RESET-2026") && nextPass.length >= 4) {
+        await saveConfig({ adminPassword: nextPass }, "Password reset successfully!");
+        document.getElementById("resetCodeInput").value = "";
+        document.getElementById("resetNewPassInput").value = "";
+        resetForm.classList.add("hidden"); loginForm.classList.remove("hidden");
+        document.getElementById("loginModalTitle").textContent = "Creator Access";
+      } else {
+        document.getElementById("resetError").classList.remove("hidden");
+      }
+    });
+
+    // Admin Tabs
+    document.querySelectorAll(".admin-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".admin-tab").forEach(t => { t.classList.remove("tab-active"); t.classList.add("text-zinc-400"); });
+        btn.classList.add("tab-active"); btn.classList.remove("text-zinc-400");
+        document.querySelectorAll(".admin-pane").forEach(p => p.classList.add("hidden"));
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.remove("hidden");
+      });
+    });
+
+    // Theme picker preview
+    let selectedThemeKey = "coral";
+    document.querySelectorAll(".theme-pick-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        selectedThemeKey = btn.dataset.themePick;
+        applyTheme(selectedThemeKey);
+      });
+    });
+
+    function hydrateAdminInputs() {
+      const c = state.config;
+      selectedThemeKey = c.themeKey || "coral";
+      document.getElementById("editName").value = c.name || "";
+      document.getElementById("editStatus").value = c.status || "OFFLINE";
+      document.getElementById("editStatusText").value = c.statusText || "";
+      document.getElementById("editAvatar").value = c.avatarUrl || "";
+      document.getElementById("editTagline").value = c.tagline || "";
+      document.getElementById("editYoutube").value = c.youtubeUrl || "";
+      document.getElementById("editDiscord").value = c.discordUrl || "";
+      document.getElementById("editInstagram").value = c.instagramUrl || "";
+      document.getElementById("editSubs").value = c.subsStat || "";
+      document.getElementById("editDiscordCount").value = c.discordStat || "";
+      document.getElementById("editViews").value = c.viewsStat || "";
+
+      const p = state.poll || DEFAULT_POLL;
+      document.getElementById("editPollQuestion").value = p.question || "";
+      document.getElementById("editPollOpt0").value = p.options?.[0] || "";
+      document.getElementById("editPollOpt1").value = p.options?.[1] || "";
+      document.getElementById("editPollOpt2").value = p.options?.[2] || "";
+    }
+
+    async function saveConfig(patch, msg = "Saved!") {
+      state.config = { ...state.config, ...patch };
+      if (useCloud) await setDoc(doc(db,"artifacts",appId,"public","data","settings","config"), state.config);
+      else renderAll();
+      showToast(msg);
+    }
+
+    async function handleVote(idx) {
+      if (votedThisSession) { showToast("Already voted this session!", "error"); return; }
+      votedThisSession = true;
+      const votes = [...(state.poll.votes || [0,0,0])];
+      votes[idx] = (Number(votes[idx])||0) + 1;
+      state.poll = { ...state.poll, votes };
+      if (useCloud) await setDoc(doc(db,"artifacts",appId,"public","data","settings","poll"), state.poll);
+      else renderAll();
+      showToast("Vote recorded!");
+    }
+
+    // --- Admin Form Submissions ---
+    document.getElementById("saveBrandingBtn").addEventListener("click", () => saveConfig({
+      name: document.getElementById("editName").value.trim() || "APEX PLAYS",
+      status: document.getElementById("editStatus").value,
+      statusText: document.getElementById("editStatusText").value.trim(),
+      avatarUrl: document.getElementById("editAvatar").value.trim(),
+      tagline: document.getElementById("editTagline").value.trim(),
+      youtubeUrl: document.getElementById("editYoutube").value.trim(),
+      discordUrl: document.getElementById("editDiscord").value.trim(),
+      instagramUrl: document.getElementById("editInstagram").value.trim(),
+      subsStat: document.getElementById("editSubs").value.trim(),
+      discordStat: document.getElementById("editDiscordCount").value.trim(),
+      viewsStat: document.getElementById("editViews").value.trim(),
+      themeKey: selectedThemeKey
+    }, "Branding & theme saved!"));
+
+    // Video CRUD
+    function resetVidForm() {
+      document.getElementById("vidEditId").value = "";
+      document.getElementById("vidTitle").value = "";
+      document.getElementById("vidDate").value = "";
+      document.getElementById("vidUrl").value = "";
+      document.getElementById("vidDesc").value = "";
+      document.getElementById("vidIsLatest").checked = false;
+      document.getElementById("videoFormHeading").textContent = "Add New Video";
+      document.getElementById("cancelVidEditBtn").classList.add("hidden");
+    }
+    document.getElementById("cancelVidEditBtn").addEventListener("click", resetVidForm);
+    document.getElementById("saveVidBtn").addEventListener("click", async () => {
+      const id = document.getElementById("vidEditId").value;
+      const title = document.getElementById("vidTitle").value.trim();
+      const url = document.getElementById("vidUrl").value.trim();
+      if (!title || !url) { showToast("Enter title & YouTube URL", "error"); return; }
+      const isLatest = document.getElementById("vidIsLatest").checked;
+      const data = {
+        title, url,
+        date: document.getElementById("vidDate").value.trim() || new Date().toLocaleDateString(),
+        description: document.getElementById("vidDesc").value.trim(),
+        isLatest,
+        createdAt: Date.now()
+      };
+      if (useCloud) {
+        if (isLatest) {
+          for (const v of state.videos) {
+            if (v.isLatest && v.id !== id) await updateDoc(doc(db,"artifacts",appId,"public","data","videos",v.id), { isLatest: false });
+          }
+        }
+        if (id) await setDoc(doc(db,"artifacts",appId,"public","data","videos",id), data, { merge: true });
+        else await addDoc(collection(db,"artifacts",appId,"public","data","videos"), data);
+      } else {
+        if (isLatest) state.videos.forEach(v => v.isLatest = false);
+        if (id) state.videos = state.videos.map(v => v.id === id ? { ...v, ...data } : v);
+        else state.videos.unshift({ id: `v-${Date.now()}`, ...data });
+        renderAll();
+      }
+      resetVidForm();
+      showToast(isLatest ? "Latest video updated on Home!" : "Video saved!");
+    });
+
+    // Schedule Add
+    document.getElementById("addSchedBtn").addEventListener("click", async () => {
+      const day = document.getElementById("schedDay").value.trim();
+      const time = document.getElementById("schedTime").value.trim();
+      const label = document.getElementById("schedLabel").value.trim();
+      if (!day || !label) { showToast("Enter day and label", "error"); return; }
+      const data = { day, time: time || "TBA", label };
+      if (useCloud) await addDoc(collection(db,"artifacts",appId,"public","data","schedule"), data);
+      else { state.schedule.push({ id: `s-${Date.now()}`, ...data }); renderAll(); }
+      document.getElementById("schedDay").value = ""; document.getElementById("schedTime").value = ""; document.getElementById("schedLabel").value = "";
+      showToast("Schedule added!");
+    });
+
+    // Cards CRUD
+    function resetCardForm() {
+      document.getElementById("cardEditId").value = "";
+      document.getElementById("cardTitle").value = "";
+      document.getElementById("cardDesc").value = "";
+      document.getElementById("cardUrl").value = "";
+      document.getElementById("cardBtnText").value = "";
+      document.getElementById("cardIcon").value = "🎮";
+      document.getElementById("cardIsCopy").checked = false;
+      document.getElementById("cardFormHeading").textContent = "Add Extra Community Card";
+      document.getElementById("cancelCardEditBtn").classList.add("hidden");
+    }
+    document.getElementById("cancelCardEditBtn").addEventListener("click", resetCardForm);
+    document.getElementById("saveCardBtn").addEventListener("click", async () => {
+      const id = document.getElementById("cardEditId").value;
+      const title = document.getElementById("cardTitle").value.trim();
+      const url = document.getElementById("cardUrl").value.trim();
+      if (!title || !url) { showToast("Enter title & URL/IP", "error"); return; }
+      const data = {
+        title, url,
+        category: document.getElementById("cardCategory").value,
+        icon: document.getElementById("cardIcon").value.trim() || "✨",
+        description: document.getElementById("cardDesc").value.trim(),
+        buttonText: document.getElementById("cardBtnText").value.trim() || (document.getElementById("cardIsCopy").checked ? "Copy IP" : "Open"),
+        isCopy: document.getElementById("cardIsCopy").checked,
+        visible: true
+      };
+      if (useCloud) {
+        if (id) await setDoc(doc(db,"artifacts",appId,"public","data","cards",id), data, { merge: true });
+        else await addDoc(collection(db,"artifacts",appId,"public","data","cards"), data);
+      } else {
+        if (id) state.cards = state.cards.map(c => c.id === id ? { ...c, ...data } : c);
+        else state.cards.push({ id: `c-${Date.now()}`, ...data });
+        renderAll();
+      }
+      resetCardForm();
+      showToast("Card saved!");
+    });
+
+    // Bots CRUD
+    function resetBotForm() {
+      document.getElementById("botEditId").value = "";
+      document.getElementById("botName").value = "";
+      document.getElementById("botPrefix").value = "/";
+      document.getElementById("botStatus").value = "Online";
+      document.getElementById("botDesc").value = "";
+      document.getElementById("botFeatures").value = "";
+      document.getElementById("botUrl").value = "";
+      document.getElementById("botFormHeading").textContent = "Add Discord Bot or Tool";
+      document.getElementById("cancelBotEditBtn").classList.add("hidden");
+    }
+    document.getElementById("cancelBotEditBtn").addEventListener("click", resetBotForm);
+    document.getElementById("saveBotBtn").addEventListener("click", async () => {
+      const id = document.getElementById("botEditId").value;
+      const name = document.getElementById("botName").value.trim();
+      if (!name) { showToast("Enter bot or tool name", "error"); return; }
+      const data = {
+        name,
+        prefix: document.getElementById("botPrefix").value.trim() || "/",
+        status: document.getElementById("botStatus").value,
+        description: document.getElementById("botDesc").value.trim(),
+        features: document.getElementById("botFeatures").value.trim(),
+        url: document.getElementById("botUrl").value.trim() || "#",
+        visible: true
+      };
+      if (useCloud) {
+        if (id) await setDoc(doc(db,"artifacts",appId,"public","data","bots",id), data, { merge: true });
+        else await addDoc(collection(db,"artifacts",appId,"public","data","bots"), data);
+      } else {
+        if (id) state.bots = state.bots.map(b => b.id === id ? { ...b, ...data } : b);
+        else state.bots.push({ id: `b-${Date.now()}`, ...data });
+        renderAll();
+      }
+      resetBotForm();
+      showToast("Bot/Tool saved!");
+    });
+
+    // Announcements & Poll
+    document.getElementById("addAnnBtn").addEventListener("click", async () => {
+      const title = document.getElementById("annTitle").value.trim();
+      const body = document.getElementById("annBody").value.trim();
+      if (!title || !body) { showToast("Enter headline & text", "error"); return; }
+      const data = { title, body, tag: document.getElementById("annTag").value.trim() || "News", createdAt: Date.now() };
+      if (useCloud) await addDoc(collection(db,"artifacts",appId,"public","data","announcements"), data);
+      else { state.announcements.unshift({ id: `a-${Date.now()}`, ...data }); renderAll(); }
+      document.getElementById("annTitle").value = ""; document.getElementById("annBody").value = "";
+      showToast("Announcement posted!");
+    });
+
+    document.getElementById("savePollBtn").addEventListener("click", async () => {
+      const question = document.getElementById("editPollQuestion").value.trim();
+      const options = [
+        document.getElementById("editPollOpt0").value.trim(),
+        document.getElementById("editPollOpt1").value.trim(),
+        document.getElementById("editPollOpt2").value.trim()
+      ].filter(Boolean);
+      if (!question || options.length < 2) { showToast("Enter question & 2+ options", "error"); return; }
+      const pollData = { question, options, votes: options.map(() => 0) };
+      votedThisSession = false;
+      state.poll = pollData;
+      if (useCloud) await setDoc(doc(db,"artifacts",appId,"public","data","settings","poll"), pollData);
+      else renderAll();
+      showToast("Poll updated!");
+    });
+
+    // Fan Form
+    document.getElementById("fanForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("fanName").value.trim();
+      const message = document.getElementById("fanMessage").value.trim();
+      if (!name || !message) return;
+      const data = { name, message, createdAt: Date.now() };
+      if (useCloud) await addDoc(collection(db,"artifacts",appId,"public","data","messages"), data);
+      else { state.messages.unshift({ id: `m-${Date.now()}`, ...data }); renderAll(); }
+      e.target.reset();
+      showToast("Idea submitted!");
+    });
+
+    // Security Save
+    document.getElementById("saveSecurityBtn").addEventListener("click", async () => {
+      const np = document.getElementById("secNewPassword").value.trim();
+      const nr = document.getElementById("secNewRecovery").value.trim();
+      const patch = {};
+      if (np) patch.adminPassword = np;
+      if (nr) patch.recoveryCode = nr;
+      if (!Object.keys(patch).length) { showToast("Nothing to update", "error"); return; }
+      await saveConfig(patch, "Security settings updated!");
+      document.getElementById("secNewPassword").value = "";
+      document.getElementById("secNewRecovery").value = "";
+    });
+
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDKyHY0iAuZDf8uzL4FpsA1tVxLzhM9c9A",
+      authDomain: "itzcrew.firebaseapp.com",
+      projectId: "itzcrew",
+      storageBucket: "itzcrew.firebasestorage.app",
+      messagingSenderId: "970569019513",
+      appId: "1:970569019513:web:b58abd8d2daf024360a4a8",
+      measurementId: "G-Z798KB51R2"
+    };
+
+    // --- Cloud Persistence Init (itzcrew Firestore) ---
+    async function initApp() {
+      renderAll();
+      try {
+        const cfg = (typeof __firebase_config !== "undefined") ? JSON.parse(__firebase_config) : FIREBASE_CONFIG;
+        if (!cfg || !cfg.apiKey || cfg.apiKey.startsWith("YOUR_")) {
+          document.getElementById("dbStatusBadge").innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Local`;
+          return;
+        }
+        const app = initializeApp(cfg);
+        db = getFirestore(app);
+        useCloud = true;
+        document.getElementById("dbStatusBadge").innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>Live`;
+
+        // Optional anonymous auth if enabled in Firebase Console (non-blocking)
+        try {
+          const auth = getAuth(app);
+          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) await signInWithCustomToken(auth, __initial_auth_token);
+          else await signInAnonymously(auth);
+        } catch (_) {}
+
+        const basePath = (col) => ["artifacts", appId, "public", "data", col];
+
+        onSnapshot(doc(db, ...basePath("settings"), "config"), snap => {
+          if (snap.exists()) { state.config = { ...DEFAULT_CONFIG, ...snap.data() }; renderAll(); }
+          else setDoc(doc(db, ...basePath("settings"), "config"), DEFAULT_CONFIG).catch(console.error);
+        }, console.error);
+
+        onSnapshot(doc(db, ...basePath("settings"), "poll"), snap => {
+          if (snap.exists()) { state.poll = snap.data(); renderAll(); }
+          else setDoc(doc(db, ...basePath("settings"), "poll"), DEFAULT_POLL).catch(console.error);
+        }, console.error);
+
+        const seedCols = [
+          ["videos", DEFAULT_VIDEOS],
+          ["schedule", DEFAULT_SCHEDULE],
+          ["cards", DEFAULT_CARDS],
+          ["bots", DEFAULT_BOTS],
+          ["announcements", DEFAULT_ANNOUNCEMENTS]
+        ];
+        for (const [colName, defaults] of seedCols) {
+          onSnapshot(collection(db, ...basePath(colName)), snap => {
+            if (!snap.empty) {
+              state[colName] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+              renderAll();
+            } else {
+              defaults.forEach(item => {
+                const { id, ...rest } = item;
+                setDoc(doc(db, ...basePath(colName), id), rest).catch(() => {});
+              });
+            }
+          }, console.error);
+        }
+
+        onSnapshot(collection(db, ...basePath("messages")), snap => {
+          state.messages = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          renderAll();
+        }, console.error);
+
+      } catch (e) {
+        console.warn("Local mode:", e);
+        document.getElementById("dbStatusBadge").innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>Local`;
+      }
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
